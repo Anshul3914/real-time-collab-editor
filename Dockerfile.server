@@ -8,7 +8,7 @@ COPY ./.env /.env
 WORKDIR /app
 
 FROM base AS prod-deps
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod 
 
 FROM base
 ENV PROJ_SERVER_PORT=8001

@@ -6,16 +6,16 @@ This project is a collaborative text editor built using React, Quill, and Socket
 
 #### Spinning up containers
 
-<image src="https://raw.githubusercontent.com/nimish-kumar/live-editor/master/demo/images/spinning-up-containers.gif" width="667" height="223" />
+<image src="https://raw.githubusercontent.com/Anshul3914/real-time-collab-editor/master/demo/images/spinning-up-containers.gif" width="667" height="223" />
 
 #### Testing on local
 They share the same URL, but modifications occur exclusively on one of them.
 
-<image src="https://raw.githubusercontent.com/nimish-kumar/live-editor/master/demo/images/live-editor-run.gif" width="950" height="450" />
+<image src="https://raw.githubusercontent.com/Anshul3914/real-time-collab-editor/master/demo/images/live-editor-run.gif" width="950" height="450" />
 
 #### Cleanup
 
-<image src="https://raw.githubusercontent.com/nimish-kumar/live-editor/master/demo/images/destroying-containers.gif" width="667" height="223" />
+<image src="https://raw.githubusercontent.com/Anshul3914/real-time-collab-editor/master/demo/images/destroying-containers.gif" width="667" height="223" />
 
 ## Table of Contents
 
@@ -54,7 +54,7 @@ Make sure you have the following installed:
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/nimish-kumar/live-editor
+   git clone https://github.com/Anshul3914/real-time-collab-editor
    ```
 2. To start the containers, ensure you are at the project's root directory and execute the following command:
     ```bash
@@ -98,17 +98,61 @@ PROJ_DB_CONNECTION_STRING=mongodb://localhost:27017/editor-db
 PROJ_DEPLOYED_FRONTEND_URL=http://localhost:${PROJ_CLIENT_PORT}
 ```
 
-### Running development server
-1. Start MongoDB container:
-   ```bash
-   docker run -d -p 27017:27017 -v ~/mongodb:/data/db --name live-editor mongo:7.0.3
-   ```
-2. Switch to client/server folder. To install packages:
-    ```bash
-    pnpm install
-    ```
-3. To run server/client:
-    ```bash
-    pnpm run dev
-    ```
+## Reproducible builds (pnpm lockfiles)
+To avoid `ERR_PNPM_LOCKFILE_BREAKING_CHANGE` during Docker builds, regenerate lockfiles using the same pnpm version used by the Docker image (example: `10.16.1`):
+
+```bash
+# Ensure exact pnpm version
+corepack prepare pnpm@10.16.1 --activate
+
+# Regenerate lockfiles
+cd server
+pnpm install --lockfile-only
+cd ../client
+pnpm install --lockfile-only
+
+# Commit files
+git add server/pnpm-lock.yaml client/pnpm-lock.yaml
+git commit -m "Regenerate pnpm-lock.yaml for pnpm@10.16.1"
+```
+
+After that you can safely restore `--frozen-lockfile` in Dockerfiles for deterministic builds.
+
+---
+
+## Troubleshooting
+
+**Common problems**
+- `ERR_PNPM_LOCKFILE_BREAKING_CHANGE` — regenerate lockfiles (see section above).
+- Socket not connecting — check browser DevTools WebSocket tab; ensure `io()` target is `http://localhost:8001`.
+- Different document UUIDs — make sure both tabs open the exact same URL path (same UUID).
+
+**Useful commands**
+```bash
+docker ps
+docker compose -f docker-compose.dev.yaml logs -f real-time-collab-editor-server
+docker exec -it real-time-collab-editor-server sh
+docker compose -f docker-compose.dev.yaml down --rmi all --volumes
+```
+
+**Manual socket test (browser console)**
+```js
+const s = io('http://localhost:8001');
+s.on('connect', () => console.log('connected', s.id));
+s.emit('edit', {test: 'hello'});
+```
+
+---
+
+## Contributing
+Pull requests are welcome. Please:
+1. Fork the repo
+2. Create a feature branch
+3. Add tests & documentation
+4. Open a PR with a clear description
+
+---
+
+## License
+MIT © 2025 Your Name
 
