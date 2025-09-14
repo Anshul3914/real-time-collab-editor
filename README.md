@@ -72,8 +72,8 @@ Make sure you have the following installed:
     ```
 5. Ensure you clear all Docker images and rebuild them, along with the containers, in case there are code changes. To remove existing images, use the following commands:
     ```bash
-    docker image remove live-editor-client
-    docker image remove live-editor-server
+    docker image remove real-time-collab-editor-client
+    docker image remove real-time-collab-editor-server
     ```
 
 ## Contributing
@@ -155,4 +155,5 @@ Pull requests are welcome. Please:
 
 ## License
 MIT © 2025 Your Name
+
 
